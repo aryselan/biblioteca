@@ -1,15 +1,19 @@
+
 const colors = [
   "bg-rose-600",
   "bg-amber-600",
   "bg-emerald-600",
   "bg-sky-600",
-  "bg-violet-600",
+  "bg-violet-600"
 ];
 
-export default function BookCard({ book, onToggle }) {
+export default function BookCard({ book, onToggle, onReserve, onCheck, canReserve }) {
   return (
     <div className="flex flex-col items-center gap-2 border-b-[14px] border-amber-700 px-3 pb-3 text-center shadow-[0_8px_6px_-4px_rgba(0,0,0,.3)]">
-      <p className="flex h-10 items-center text-base font-bold">{book.title}</p>
+
+      <p className="flex h-10 items-center text-base font-bold">
+        {book.title}
+      </p>
 
       <div
         className={`relative flex h-56 w-40 flex-col items-center justify-center rounded-r border-l-8 border-black/25 p-2 text-xs font-semibold text-white shadow-lg ${colors[book.id % colors.length]}`}
@@ -37,12 +41,30 @@ export default function BookCard({ book, onToggle }) {
         {book.genre} · {book.pages} págs.
       </p>
 
+      {/* botões */}
       <button
         onClick={() => onToggle(book.id)}
         className="w-40 rounded bg-sky-600 py-1 text-sm text-white"
       >
         {book.available ? "Emprestar" : "Devolver"}
       </button>
+
+      <button
+        onClick={() => onCheck(book.id)}
+        className="w-full rounded bg-white/80 py-1 text-xs"
+      >
+        Consultar
+      </button>
+
+      {!book.available && (
+        <button
+          disabled={!canReserve}
+          onClick={() => onReserve(book)}
+          className="mb-2 w-full rounded bg-amber-600 py-1 text-xs text-white disabled:opacity-40"
+        >
+          Reservar
+        </button>
+      )}
     </div>
   );
 }
