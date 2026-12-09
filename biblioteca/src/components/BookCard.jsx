@@ -28,10 +28,9 @@ export default function BookCard({ book, onToggle, onReserve, onCheck, canReserv
         </span>
       </div>
 
-      {/* Prateleira */}
       <div className="mt-2 h-2 w-full rounded-full bg-[#d9a66b] shadow-[0_5px_0_#75451f]" />
 
-      {/* Informações e ações */}
+
       <div className="invisible absolute left-1/2 top-1/2 z-30 w-[min(220px,90vw)] -translate-x-1/2 -translate-y-1/2 rounded-sm border border-[#c79b6b] bg-[#fff4e4] p-3 text-[#49372b] opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
         <h3 className="text-xs font-bold uppercase text-[#9b542f]">
           {book.title}
