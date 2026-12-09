@@ -1,30 +1,48 @@
-
 const colors = [
-  "bg-rose-300",
-  "bg-amber-200",
-  "bg-emerald-300",
-  "bg-sky-300",
-  "bg-violet-300"
+  "bg-rose-600",
+  "bg-amber-600",
+  "bg-emerald-600",
+  "bg-sky-600",
+  "bg-violet-600",
 ];
 
-export default function BookCard({ book }) {
-  const color = colors[book.id % colors.length];
-
+export default function BookCard({ book, onToggle }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-3 pt-4 text-center border-b-[14px] border-amber-700">
+    <div className="flex flex-col items-center gap-2 border-b-[14px] border-amber-700 px-3 pb-3 text-center shadow-[0_8px_6px_-4px_rgba(0,0,0,.3)]">
+      <p className="flex h-10 items-center text-base font-bold">{book.title}</p>
 
-      <p className="text-sm font-bold text-slate-800 dark:text-white">
-        {book.title}
-      </p>
+      <div
+        className={`relative flex h-56 w-40 flex-col items-center justify-center rounded-r border-l-8 border-black/25 p-2 text-xs font-semibold text-white shadow-lg ${colors[book.id % colors.length]}`}
+      >
+        <img
+          src={`/capas/${book.id}.jpg`}
+          alt={book.title}
+          onError={(e) => (e.target.style.display = "none")}
+          className="absolute inset-0 h-full w-full rounded-r object-cover"
+        />
 
-      <div className={`flex h-40 w-28 items-center justify-center rounded p-2 text-xs font-semibold text-slate-800 shadow-lg ${color}`}>
-        {book.author}
+        <span
+          className={`absolute right-1 top-1 rounded px-1 text-xs ${
+            book.available ? "bg-white text-emerald-700" : "bg-black/60 text-white"
+          }`}
+        >
+          {book.available ? "Livre" : "Emprestado"}
+        </span>
+
+        <span className="mb-2 h-0.5 w-8 bg-white/60" />
+        <p className="text-sm">{book.author}</p>
       </div>
 
-      <p className="text-xs text-slate-600 dark:text-slate-300">
+      <p className="text-sm">
         {book.genre} · {book.pages} págs.
       </p>
 
+      <button
+        onClick={() => onToggle(book.id)}
+        className="w-40 rounded bg-sky-600 py-1 text-sm text-white"
+      >
+        {book.available ? "Emprestar" : "Devolver"}
+      </button>
     </div>
   );
 }
