@@ -9,7 +9,7 @@ const colors = [
 
 export default function BookCard({ book, onToggle, onReserve, onCheck, canReserve }) {
   return (
-    <div className="flex flex-col items-center gap-2 border-b-[14px] border-amber-700 px-3 pb-3 text-center shadow-[0_8px_6px_-4px_rgba(0,0,0,.3)]">
+    <div className="flex flex-col items-center gap-2 rounded-t border-b-[14px] border-amber-700 px-3 pb-3 text-center shadow-[0_8px_6px_-4px_rgba(0,0,0,.3)]">
 
       <p className="flex h-10 items-center text-base font-bold">
         {book.title}
@@ -44,14 +44,14 @@ export default function BookCard({ book, onToggle, onReserve, onCheck, canReserv
       {/* botões */}
       <button
         onClick={() => onToggle(book.id)}
-        className="w-40 rounded bg-sky-600 py-1 text-sm text-white"
+        className="w-40 rounded bg-sky-700 py-2 text-sm text-white transition hover:bg-sky-800"
       >
         {book.available ? "Emprestar" : "Devolver"}
       </button>
 
       <button
         onClick={() => onCheck(book.id)}
-        className="w-full rounded bg-white/80 py-1 text-xs"
+        className="w-full rounded bg-white/80 py-2 text-xs text-slate-800 transition hover:bg-white"
       >
         Consultar
       </button>
@@ -60,7 +60,7 @@ export default function BookCard({ book, onToggle, onReserve, onCheck, canReserv
         <button
           disabled={!canReserve}
           onClick={() => onReserve(book)}
-          className="mb-2 w-full rounded bg-amber-600 py-1 text-xs text-white disabled:opacity-40"
+          className="mb-2 w-full rounded bg-amber-700 py-2 text-xs text-white transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Reservar
         </button>

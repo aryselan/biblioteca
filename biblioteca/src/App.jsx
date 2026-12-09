@@ -1,179 +1,89 @@
-
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { books as initialBooks, genres } from "./data/books";
-import BookCard from "./components/BookCard";
+import { emit } from "./utils/eventBus";
+import Header from "./components/Header";
+import FilterBar from "./components/FilterBar";
+import BookGrid from "./components/BookGrid";
+import LoanPanel from "./components/LoanPanel";
+import ReservationForm from "./components/ReservationForm";
+import ActivityPanel from "./components/ActivityPanel";
+import Footer from "./components/Footer";
+
+const wait = (duration) => new Promise((resolve) => setTimeout(resolve, duration));
 
 export default function App() {
   const [books, setBooks] = useState(initialBooks);
   const [genre, setGenre] = useState("Todos");
-
-  // reservas
   const [email, setEmail] = useState("");
   const [reserved, setReserved] = useState([]);
   const [checking, setChecking] = useState(null);
   const [message, setMessage] = useState("");
-
-  // atividade e tema
-  const [log, setLog] = useState([]);
   const [dark, setDark] = useState(false);
 
-  function addLog(text) {
-    setLog((l) => [text, ...l].slice(0, 5));
+  const visibleBooks = genre === "Todos" ? books : books.filter((book) => book.genre === genre);
+  const loanCount = books.filter((book) => !book.available).length;
+
+  function addActivity(description) {
+    emit("activity", description);
   }
 
-  // filtro
-  let visible = books;
-
-  if (genre !== "Todos") {
-    visible = books.filter((book) => book.genre === genre);
-  }
-
-  // emprestar, devolver
-  function toggle(id) {
-    const book = books.find((b) => b.id === id);
+  function toggleBook(id) {
+    const book = books.find((item) => item.id === id);
     if (!book) return;
-
-    setBooks(
-      books.map((b) => {
-        if (b.id === id) {
-          return { ...b, available: !b.available };
-        }
-        return b;
-      })
-    );
-
-    addLog(`${book.available ? "Emprestou" : "Devolveu"}: ${book.title}`);
+    setBooks((current) => current.map((item) => item.id === id ? { ...item, available: !item.available } : item));
+    addActivity(`${book.available ? "Emprestou" : "Devolveu"}: ${book.title}`);
   }
 
-  // fazer reserva
-  function reserve(book) {
-    if (!email.trim()) {
-      setMessage("Digite seu e-mail primeiro.");
+  function reserveBook(book) {
+    const normalizedEmail = email.trim();
+    const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizedEmail);
+    if (!emailIsValid) {
+      setMessage("Digite um e-mail válido (ex.: voce@exemplo.com).");
       return;
     }
-
-    setReserved([...reserved, `${book.title} → ${email}`]);
-    setMessage("Reserva realizada!");
-    addLog("Reservou: " + book.title);
+    if (book.available) {
+      setMessage("Este livro está disponível para empréstimo e não precisa de reserva.");
+      return;
+    }
+    setReserved((current) => [...current, { id: `${book.id}-${Date.now()}`, title: book.title, email: normalizedEmail }]);
+    setMessage(`Reserva de “${book.title}” realizada!`);
+    addActivity(`Reservou: ${book.title}`);
   }
 
-  // consultar livro
   useEffect(() => {
-    if (checking === null) return;
+    if (checking === null) return undefined;
+    let cancelled = false;
+    setMessage("Consultando livro...");
 
-    setMessage("Consultando...");
-
-    const timer = setTimeout(() => {
-      const book = books.find((b) => b.id === checking);
-
+    async function consultBook() {
+      await wait(900);
+      if (cancelled) return;
+      const book = books.find((item) => item.id === checking);
       if (book) {
-        setMessage(
-          `${book.title}: ${book.available ? "disponível" : "emprestado"}`
-        );
-        setLog((l) => ["Consultou: " + book.title, ...l].slice(0, 5));
+        setMessage(`${book.title}: ${book.available ? "disponível" : "emprestado"}.`);
+        addActivity(`Consultou: ${book.title}`);
       }
-
       setChecking(null);
-    }, 1500);
+    }
 
-    return () => clearTimeout(timer);
+    consultBook();
+    return () => { cancelled = true; };
   }, [checking, books]);
-
-  // emprestados
-  const loans = books.filter((book) => !book.available).length;
 
   return (
     <div className={dark ? "dark" : ""}>
-      <div className="min-h-screen bg-[#8fcfd6] text-slate-800 dark:bg-cyan-900 dark:text-white">
-
-        {/* cabeçalho */}
-        <header className="border-b-4 border-amber-900 bg-amber-700 py-3 text-center text-xl font-bold text-white">
-          Biblioteca Digital
-        </header>
-
-        <main className="p-4">
-
-          {/* tema */}
-          <button
-            onClick={() => setDark(!dark)}
-            className="mb-2 rounded bg-white/70 px-3 py-1 text-sm text-slate-800"
-          >
-            {dark ? "☀️ Claro" : "🌙 Escuro"}
-          </button>
-
-          <p className="mx-auto mb-3 w-fit rounded bg-white/70 px-3 py-1 text-sm text-slate-800">
-            Emprestados: {loans}
-          </p>
-
-          {/* campo de e-mail */}
-          <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Seu e-mail para reservas"
-            className="mx-auto mb-2 block rounded px-2 py-1 text-slate-800"
-          />
-
-          <p className="mb-3 text-center text-sm">
-            {message}
-          </p>
-
-          {/* filtros por gênero */}
-          <div className="mb-4 flex flex-wrap justify-center gap-2">
-            {["Todos", ...genres].map((g) => (
-              <button
-                key={g}
-                onClick={() => setGenre(g)}
-                className={`rounded-full px-3 py-1 text-sm ${
-                  genre === g
-                    ? "bg-amber-700 text-white"
-                    : "bg-white/70"
-                }`}
-              >
-                {g}
-              </button>
-            ))}
-          </div>
-
-          {/* lista */}
-          <div className="grid grid-cols-2 gap-y-6 md:grid-cols-4">
-            {visible.map((book) => (
-              <BookCard
-                key={book.id}
-                book={book}
-                onToggle={toggle}
-                onReserve={reserve}
-                onCheck={() => setChecking(book.id)}
-              />
-            ))}
-          </div>
-
-          {/* reservas feitas */}
-          {reserved.length > 0 && (
-            <div className="mt-6 rounded bg-white/70 p-3 text-slate-800">
-              <h2 className="mb-2 font-bold">Minhas reservas</h2>
-
-              {reserved.map((item, index) => (
-                <p key={index} className="text-sm">
-                  {item}
-                </p>
-              ))}
-            </div>
-          )}
-
-          {/* atividade */}
-          <div className="mt-6 rounded bg-white/70 p-3 text-sm text-slate-800 dark:bg-slate-700 dark:text-white">
-            <h2 className="font-bold">Atividade</h2>
-
-            {log.length === 0 ? (
-              <p>Nenhuma atividade ainda.</p>
-            ) : (
-              log.map((item, index) => (
-                <p key={index}>• {item}</p>
-              ))
-            )}
-          </div>
-
+      <div className="min-h-screen bg-[#8fcfd6] text-slate-800 dark:bg-cyan-950 dark:text-white">
+        <Header dark={dark} onToggleTheme={() => setDark((current) => !current)} loanCount={loanCount} />
+        <main className="mx-auto max-w-7xl p-4 sm:p-6">
+          <ReservationForm email={email} onEmailChange={setEmail} reservations={reserved}
+            message={message} onClearMessage={() => setMessage("")} />
+          <FilterBar genres={genres} selectedGenre={genre} onSelect={setGenre} />
+          <BookGrid books={visibleBooks} onToggle={toggleBook} onReserve={reserveBook}
+            onCheck={(id) => { setMessage(""); setChecking(id); }} canReserve={/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())} />
+          <LoanPanel books={books} onReturn={toggleBook} />
+          <ActivityPanel />
         </main>
+        <Footer />
       </div>
     </div>
   );
