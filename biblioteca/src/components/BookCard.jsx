@@ -1,70 +1,77 @@
 
-const colors = [
-  "bg-rose-600",
-  "bg-amber-600",
-  "bg-emerald-600",
-  "bg-sky-600",
-  "bg-violet-600"
-];
-
 export default function BookCard({ book, onToggle, onReserve, onCheck, canReserve }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-t border-b-[14px] border-amber-700 px-3 pb-3 text-center shadow-[0_8px_6px_-4px_rgba(0,0,0,.3)]">
-
-      <p className="flex h-10 items-center text-base font-bold">
-        {book.title}
-      </p>
-
-      <div
-        className={`relative flex h-56 w-40 flex-col items-center justify-center rounded-r border-l-8 border-black/25 p-2 text-xs font-semibold text-white shadow-lg ${colors[book.id % colors.length]}`}
-      >
+    <article
+      tabIndex={0}
+      aria-label={`${book.title}, de ${book.author}`}
+      className="group relative flex min-w-0 flex-col items-center justify-end px-1 pb-4 pt-3 transition-transform hover:-translate-y-1"
+    >
+      {/* Capa do livro */}
+      <div className="relative h-[170px] w-[112px] overflow-hidden rounded-r-sm bg-[#69452d] shadow-md transition-shadow group-hover:shadow-lg sm:h-[205px] sm:w-[136px]">
         <img
           src={`/capas/${book.id}.jpg`}
           alt={book.title}
-          onError={(e) => (e.target.style.display = "none")}
-          className="absolute inset-0 h-full w-full rounded-r object-cover"
+          className="h-full w-full object-cover"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
         />
 
         <span
-          className={`absolute right-1 top-1 rounded px-1 text-xs ${
-            book.available ? "bg-white text-emerald-700" : "bg-black/60 text-white"
+          className={`absolute right-1 top-1 rounded-sm px-1.5 py-1 text-[9px] font-bold uppercase ${
+            book.available
+              ? "bg-[#e8f0df] text-[#32623e]"
+              : "bg-[#38271f] text-white"
           }`}
         >
           {book.available ? "Livre" : "Emprestado"}
         </span>
-
-        <span className="mb-2 h-0.5 w-8 bg-white/60" />
-        <p className="text-sm">{book.author}</p>
       </div>
 
-      <p className="text-sm">
-        {book.genre} · {book.pages} págs.
-      </p>
+      {/* Prateleira */}
+      <div className="mt-2 h-2 w-full rounded-full bg-[#d9a66b] shadow-[0_5px_0_#75451f]" />
 
-      {/* botões */}
-      <button
-        onClick={() => onToggle(book.id)}
-        className="w-40 rounded bg-sky-700 py-2 text-sm text-white transition hover:bg-sky-800"
-      >
-        {book.available ? "Emprestar" : "Devolver"}
-      </button>
+      {/* Informações e ações */}
+      <div className="invisible absolute left-1/2 top-1/2 z-30 w-[min(220px,90vw)] -translate-x-1/2 -translate-y-1/2 rounded-sm border border-[#c79b6b] bg-[#fff4e4] p-3 text-[#49372b] opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+        <h3 className="text-xs font-bold uppercase text-[#9b542f]">
+          {book.title}
+        </h3>
 
-      <button
-        onClick={() => onCheck(book.id)}
-        className="w-full rounded bg-white/80 py-2 text-xs text-slate-800 transition hover:bg-white"
-      >
-        Consultar
-      </button>
+        <p className="mt-1 text-xs">{book.author}</p>
 
-      {!book.available && (
-        <button
-          disabled={!canReserve}
-          onClick={() => onReserve(book)}
-          className="mb-2 w-full rounded bg-amber-700 py-2 text-xs text-white transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Reservar
-        </button>
-      )}
-    </div>
+        <p className="mt-1 text-[11px] text-[#80604b]">
+          {book.genre} · {book.pages} págs.
+        </p>
+
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => onToggle(book.id)}
+            className="rounded-sm bg-[#a65335] px-2 py-1.5 text-[10px] font-bold uppercase text-white hover:bg-[#813d28]"
+          >
+            {book.available ? "Emprestar" : "Devolver"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onCheck(book.id)}
+            className="rounded-sm border border-[#a65335] px-2 py-1.5 text-[10px] font-bold uppercase text-[#87472e] hover:bg-[#f1dfc8]"
+          >
+            Consultar
+          </button>
+
+          {!book.available && (
+            <button
+              type="button"
+              disabled={!canReserve}
+              onClick={() => onReserve(book)}
+              className="rounded-sm border border-[#a65335] px-2 py-1.5 text-[10px] font-bold uppercase text-[#87472e] hover:bg-[#f1dfc8] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Reservar
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }
