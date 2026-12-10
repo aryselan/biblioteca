@@ -3,7 +3,6 @@ import { subscribe } from "../utils/eventBus";
 
 export default function ActivityPanel() {
   const [lista, setLista] = useState([]);
-
   useEffect(() => {
     const cancelar = subscribe("activity", (novaAtividade) => {
       setLista((anteriores) => {
@@ -14,10 +13,8 @@ export default function ActivityPanel() {
         return atualizada;
       });
     });
-
     return cancelar;
   }, []);
-
   return (
     <div className="bg-amber-50 text-stone-900 border border-amber-300 rounded p-4 shadow">
       <h2 className="font-bold text-sm uppercase text-amber-900 border-b border-amber-200 pb-2 mb-3">
