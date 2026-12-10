@@ -98,15 +98,15 @@ Exemplo de funcionamento:
 
 ### Desktop
 
-![Biblioteca no desktop](docs/screenshots/desktop.png)
+![Biblioteca no desktop](screenshots/desktop.png)
 
 ### Versão para celular
 
-![Biblioteca no celular](docs/screenshots/celular.png)
+![Biblioteca no celular](screenshots/celular.png)
 
 ### Tema escuro
 
-![Biblioteca com tema escuro](docs/screenshots/tema-escuro.png)
+![Biblioteca com tema escuro](screenshots/tema-escuro.png)
 
 ## 📌 Histórico de commits
 
