@@ -1,76 +1,83 @@
+import { useState } from "react";
 
 export default function BookCard({ book, onToggle, onReserve, onCheck, canReserve }) {
+  const [aberto, setAberto] = useState(false);
+  const livre = book.available == true;
+
   return (
-    <article
-      tabIndex={0}
-      aria-label={`${book.title}, de ${book.author}`}
-      className="group relative flex min-w-0 flex-col items-center justify-end px-1 pb-4 pt-3 transition-transform hover:-translate-y-1"
+    <div
+      onMouseEnter={() => setAberto(true)}
+      onMouseLeave={() => setAberto(false)}
+      className="relative flex flex-col items-center pt-3 pb-4 px-1 hover:-translate-y-1 transition"
     >
-      {/* Capa do livro */}
-      <div className="relative h-[170px] w-[112px] overflow-hidden rounded-r-sm bg-[#69452d] shadow-md transition-shadow group-hover:shadow-lg sm:h-[205px] sm:w-[136px]">
+      {/* capa do livro */}
+      <div className="relative w-28 h-44 sm:w-32 sm:h-52 bg-amber-900 rounded-r overflow-hidden shadow">
         <img
-          src={`/capas/${book.id}.jpg`}
+          src={"/capas/" + book.id + ".jpg"}
           alt={book.title}
-          className="h-full w-full object-cover"
+          className="w-full h-full object-cover"
           onError={(e) => {
-            e.currentTarget.style.display = "none";
+            e.target.style.display = "none";
           }}
         />
 
         <span
-          className={`absolute right-1 top-1 rounded-sm px-1.5 py-1 text-[9px] font-bold uppercase ${
-            book.available
-              ? "bg-[#e8f0df] text-[#32623e]"
-              : "bg-[#38271f] text-white"
-          }`}
+          className={
+            livre
+              ? "absolute top-1 right-1 bg-green-100 text-green-800 text-xs font-bold px-1.5 py-0.5 rounded"
+              : "absolute top-1 right-1 bg-stone-900 text-white text-xs font-bold px-1.5 py-0.5 rounded"
+          }
         >
-          {book.available ? "Livre" : "Emprestado"}
+          {livre ? "Livre" : "Emprestado"}
         </span>
       </div>
 
-      <div className="mt-2 h-2 w-full rounded-full bg-[#d9a66b] shadow-[0_5px_0_#75451f]" />
+      {/* prateleira */}
+      <div className="w-full h-2 bg-amber-700 rounded mt-2" />
 
+      {/* popover */}
+      {aberto && (
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 z-20 w-52 bg-amber-50 text-stone-900 border border-amber-800 rounded p-3 shadow-lg">
+          <h3 className="text-xs font-bold uppercase text-amber-900">
+            {book.title}
+          </h3>
 
-      <div className="invisible absolute left-1/2 top-1/2 z-30 w-[min(220px,90vw)] -translate-x-1/2 -translate-y-1/2 rounded-sm border border-[#c79b6b] bg-[#fff4e4] p-3 text-[#49372b] opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-        <h3 className="text-xs font-bold uppercase text-[#9b542f]">
-          {book.title}
-        </h3>
+          <p className="text-xs text-stone-700 mt-1">{book.author}</p>
 
-        <p className="mt-1 text-xs">{book.author}</p>
+          <p className="text-xs text-stone-500 mt-1">
+            {book.genre} - {book.pages} págs
+          </p>
 
-        <p className="mt-1 text-[11px] text-[#80604b]">
-          {book.genre} · {book.pages} págs.
-        </p>
-
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => onToggle(book.id)}
-            className="rounded-sm bg-[#a65335] px-2 py-1.5 text-[10px] font-bold uppercase text-white hover:bg-[#813d28]"
-          >
-            {book.available ? "Emprestar" : "Devolver"}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onCheck(book.id)}
-            className="rounded-sm border border-[#a65335] px-2 py-1.5 text-[10px] font-bold uppercase text-[#87472e] hover:bg-[#f1dfc8]"
-          >
-            Consultar
-          </button>
-
-          {!book.available && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
             <button
               type="button"
-              disabled={!canReserve}
-              onClick={() => onReserve(book)}
-              className="rounded-sm border border-[#a65335] px-2 py-1.5 text-[10px] font-bold uppercase text-[#87472e] hover:bg-[#f1dfc8] disabled:cursor-not-allowed disabled:opacity-40"
+              onClick={() => onToggle(book.id)}
+              className="bg-amber-800 text-white text-xs px-2 py-1 rounded hover:bg-amber-900"
             >
-              Reservar
+              {livre ? "Emprestar" : "Devolver"}
             </button>
-          )}
+
+            <button
+              type="button"
+              onClick={() => onCheck(book.id)}
+              className="border border-amber-800 text-amber-900 text-xs px-2 py-1 rounded hover:bg-amber-100"
+            >
+              Consultar
+            </button>
+
+            {!livre && (
+              <button
+                type="button"
+                disabled={!canReserve}
+                onClick={() => onReserve(book)}
+                className="border border-amber-800 text-amber-900 text-xs px-2 py-1 rounded hover:bg-amber-100 disabled:opacity-40"
+              >
+                Reservar
+              </button>
+            )}
+          </div>
         </div>
-      </div>
-    </article>
+      )}
+    </div>
   );
 }

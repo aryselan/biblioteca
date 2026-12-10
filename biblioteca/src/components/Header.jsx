@@ -1,24 +1,26 @@
-export default function Header({ dark, onToggleTheme, loanCount }) {
+export default function Header({ dark, onToggleTheme, loanCount, children }) {
   return (
-    <header className="border-b-4 border-amber-950/30 bg-amber-950 text-amber-50 shadow-sm">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <h1 className="text-lg font-bold tracking-wide sm:text-xl">
-          Biblioteca Digital
-        </h1>
+    <header className="bg-amber-950 text-amber-50 p-4 border-b border-amber-800">
+      <div className="max-w-5xl mx-auto flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+          <h1 className="text-6xl font-bold">Biblioteca</h1>
 
-        <div className="flex items-center gap-3 text-sm">
-          <span className="rounded-full bg-amber-950/25 px-3 py-1.5">
-            {loanCount} emprestado{loanCount === 1 ? "" : "s"}
-          </span>
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            className="rounded-full border border-amber-100/50 px-3 py-1.5 transition-colors hover:bg-amber-100/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-100"
-            aria-label={dark ? "Ativar tema claro" : "Ativar tema escuro"}
-          >
-            {dark ? " Claro" : " Escuro"}
-          </button>
+          <div className="flex items-center gap-3 text-sm">
+            <p className="bg-amber-900 px-3 py-2 rounded border border-amber-700">
+              Emprestados: <strong>{loanCount}</strong>
+            </p>
+
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className="px-3 py-2 rounded border border-amber-400 hover:bg-amber-400 hover:text-amber-950"
+            >
+              {dark ? "Tema Claro" : "Tema Escuro"}
+            </button>
+          </div>
         </div>
+
+        <div>{children}</div>
       </div>
     </header>
   );

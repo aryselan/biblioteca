@@ -1,8 +1,6 @@
-
-import { useEffect, useState } from "react";
-import { books as initialBooks, genres } from "./data/books";
+import { useState } from "react";
+import { books as livrosIniciais, genres } from "./data/books";
 import { emit } from "./utils/eventBus";
-
 import Header from "./components/Header";
 import FilterBar from "./components/FilterBar";
 import BookGrid from "./components/BookGrid";
@@ -11,130 +9,89 @@ import ReservationForm from "./components/ReservationForm";
 import ActivityPanel from "./components/ActivityPanel";
 import Footer from "./components/Footer";
 
-const wait = (duration) =>
-  new Promise((resolve) => setTimeout(resolve, duration));
-
-const validEmail = (email) =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
-
 export default function App() {
-  const [books, setBooks] = useState(initialBooks);
+  const [books, setBooks] = useState(livrosIniciais);
   const [genre, setGenre] = useState("Todos");
   const [email, setEmail] = useState("");
   const [reserved, setReserved] = useState([]);
-  const [checking, setChecking] = useState(null);
   const [message, setMessage] = useState("");
   const [dark, setDark] = useState(false);
 
-  const visibleBooks =
-    genre === "Todos"
-      ? books
-      : books.filter((book) => book.genre === genre);
-
-  const loanCount = books.filter((book) => !book.available).length;
-
-  function addActivity(description) {
-    emit("activity", description);
+  let listaLivros = books;
+  if (genre !== "Todos") {
+    listaLivros = books.filter((livro) => livro.genre === genre);
   }
+  let emprestados = 0;
+  books.forEach((livro) => {
+    if (!livro.available) {
+      emprestados++;
+    }
+  });
 
   function toggleBook(id) {
-    const book = books.find((item) => item.id === id);
-
-    if (!book) return;
-
-    setBooks((current) =>
-      current.map((item) =>
-        item.id === id
-          ? { ...item, available: !item.available }
-          : item
-      )
-    );
-
-    addActivity(
-      `${book.available ? "Emprestou" : "Devolveu"}: ${book.title}`
-    );
-  }
-
-  function reserveBook(book) {
-    const userEmail = email.trim();
-
-    if (!validEmail(userEmail)) {
-      setMessage("Digite um e-mail válido (ex.: voce@exemplo.com).");
-      return;
-    }
-
-    if (book.available) {
-      setMessage("Este livro está disponível para empréstimo e não precisa de reserva.");
-      return;
-    }
-
-    setReserved((current) => [
-      ...current,
-      {
-        id: `${book.id}-${Date.now()}`,
-        title: book.title,
-        email: userEmail,
-      },
-    ]);
-
-    setMessage(`Reserva de "${book.title}" realizada!`);
-    addActivity(`Reservou: ${book.title}`);
-  }
-
-  useEffect(() => {
-    if (checking === null) return;
-
-    let cancelled = false;
-
-    setMessage("Consultando livro...");
-
-    async function consultBook() {
-      await wait(900);
-
-      if (cancelled) return;
-
-      const book = books.find((item) => item.id === checking);
-
-      if (book) {
-        setMessage(
-          `${book.title}: ${book.available ? "disponível" : "emprestado"}.`
-        );
-
-        addActivity(`Consultou: ${book.title}`);
+    const novaLista = books.map((livro) => {
+      if (livro.id == id) {
+        if (livro.available) {
+          emit("activity", "Emprestou: " + livro.title);
+        } else {
+          emit("activity", "Devolveu: " + livro.title);
+        }
+        return { ...livro, available: !livro.available };
       }
+      return livro;
+    });
+    setBooks(novaLista);
+  }
 
-      setChecking(null);
+  function reserveBook(livro) {
+    if (!email.includes("@") || !email.includes(".")) {
+      setMessage("Digite um e-mail válido.");
+      return;
     }
-
-    consultBook();
-
-    return () => {
-      cancelled = true;
+    if (livro.available == true) {
+      setMessage("Esse livro já está disponível.");
+      return;
+    }
+    const novaReserva = {
+      id: Date.now(),
+      title: livro.title,
+      email: email,
     };
-  }, [checking, books]);
+    setReserved([...reserved, novaReserva]);
+    setMessage("Reserva feita!");
+    emit("activity", "Reservou: " + livro.title);
+  }
+
+  function checkBook(id) {
+    const livro = books.find((item) => item.id == id);
+    if (livro) {
+      if (livro.available) {
+        setMessage(livro.title + ": disponível.");
+      } else {
+        setMessage(livro.title + ": emprestado.");
+      }
+      emit("activity", "Consultou: " + livro.title);
+    }
+  }
 
   return (
     <div
-      className={`flex min-h-screen flex-col overflow-x-hidden ${
+      className={
         dark
-          ? "bg-[#30251f] text-[#f4e8d8]"
-          : "bg-[#ead8bd] text-[#49372b]"
-      }`}
+          ? "min-h-screen bg-gray-900 text-white"
+          : "min-h-screen bg-amber-50 text-gray-900"
+      }
     >
       <Header
         dark={dark}
-        onToggleTheme={() => setDark((current) => !current)}
-        loanCount={loanCount}
+        onToggleTheme={() => setDark(!dark)}
+        loanCount={emprestados}
       >
-        <FilterBar
-          genres={genres}
-          selectedGenre={genre}
-          onSelect={setGenre}
-        />
+        <FilterBar genres={genres} selectedGenre={genre} onSelect={setGenre} />
       </Header>
 
-      <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 items-start gap-7 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_310px] lg:px-8">
-        <div className="flex min-w-0 flex-col gap-6">
+      <main className="max-w-5xl mx-auto p-6 mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="md:col-span-2 flex flex-col gap-6">
           <ReservationForm
             email={email}
             onEmailChange={setEmail}
@@ -143,36 +100,27 @@ export default function App() {
             onClearMessage={() => setMessage("")}
           />
 
-          <section className="overflow-hidden rounded-sm border-[10px] border-[#75451f] bg-[#9b6335] p-2 shadow-[inset_0_0_18px_#452713] sm:p-4">
-            <div className="mb-4 flex items-center justify-between border-b-2 border-[#d6a46a] px-2 pb-3 text-[#fff0d9]">
-              <h2 className="text-lg font-bold uppercase tracking-wider sm:text-xl">
-                Acervo da biblioteca
-              </h2>
-
-              <span className="text-xs font-semibold sm:text-sm">
-                {visibleBooks.length} livros
-              </span>
+          <section className="border p-6 mt-2 rounded bg-[#75451f] text-gray-900">
+            <div className="flex justify-between mb-6">
+              <h2 className="font-bold text-lg text-white">Acervo da biblioteca</h2>
+              <span className="font-bold text-lg text-white">{listaLivros.length} livros</span>
             </div>
-
-            <BookGrid
-              books={visibleBooks}
-              onToggle={toggleBook}
-              onReserve={reserveBook}
-              onCheck={(id) => {
-                setMessage("");
-                setChecking(id);
-              }}
-              canReserve={validEmail(email)}
-            />
+            <div className="mt-4 [&>div]:gap-4">
+              <BookGrid
+                books={listaLivros}
+                onToggle={toggleBook}
+                onReserve={reserveBook}
+                onCheck={checkBook}
+                canReserve={email.includes("@") && email.includes(".")}
+              />
+            </div>
           </section>
         </div>
-
-        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-5">
+        <aside className="flex flex-col gap-6">
           <LoanPanel books={books} onReturn={toggleBook} />
           <ActivityPanel />
         </aside>
       </main>
-
       <Footer />
     </div>
   );
